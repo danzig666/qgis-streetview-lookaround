@@ -31,6 +31,7 @@ class StreetViewLookAround:
         self.tool_actions = {}
         self.act_settings = None
         self.marker = None
+        self._leaving_after_pick = False
 
     def initGui(self):
         mw = self.iface.mainWindow()
@@ -47,7 +48,7 @@ class StreetViewLookAround:
             tool.setAction(act)
             tool.picked.connect(lambda lat, lon, h, s=service: self._picked(s, lat, lon, h))
             tool.activated.connect(lambda s=service: self._coverage_on(s))
-            tool.deactivated.connect(lambda s=service: self._coverage_off(s))
+            tool.deactivated.connect(lambda s=service: self._tool_left(s))
             act.triggered.connect(lambda checked, t=tool: self._toggle(t, checked))
             self.toolbar.addAction(act)
             self.iface.addPluginToMenu(MENU, act)
@@ -89,7 +90,12 @@ class StreetViewLookAround:
         if err:
             self.iface.messageBar().pushWarning("Street View & Look Around", err)
 
-    def _coverage_off(self, service):
+    def _tool_left(self, service):
+        # Leaving the tool (another map tool chosen) clears the direction
+        # marker too, unless the plugin itself just left the tool after a
+        # pick ("Keep the tool active" off): then the marker is the result.
+        if not self._leaving_after_pick:
+            self.marker.clear()
         coverage.remove(service)
         # Removing a layer does not always trigger a repaint right away
         # (the canvas keeps showing its cached image); force one.
@@ -106,7 +112,11 @@ class StreetViewLookAround:
             self.marker.set_wgs84(lat, lon, h)
         viewer.open_url(url, settings.get("viewer"))
         if not settings.get("keep_tool_active"):
-            self.canvas.unsetMapTool(self.tools[service])
+            self._leaving_after_pick = True
+            try:
+                self.canvas.unsetMapTool(self.tools[service])
+            finally:
+                self._leaving_after_pick = False
 
     def _open_settings(self):
         dlg = settings.SettingsDialog(self.iface.mainWindow())

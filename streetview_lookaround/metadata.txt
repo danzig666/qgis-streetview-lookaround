@@ -4,7 +4,7 @@ qgisMinimumVersion=3.28
 qgisMaximumVersion=4.99
 description=Two toolbar buttons: Google Street View and Apple Look Around. Each shows its coverage while active; click on the map to open the panorama, drag to set the viewing direction.
 about=Based on the StreetView plugin by Saccon Fabio (drag to set the viewing direction). Adds Apple Look Around through the open-source lookmap viewer by sk-zk. While a button is active its coverage layer is shown (Google blue lines; Apple overview raster and worldwide vector tiles); choosing another map tool removes it. Panoramas open in a tab-less Edge/Chrome app window or the default browser. Google and Apple offer no official free API for this: the coverage tiles and viewers are unofficial and may change.
-version=1.1.0
+version=1.2.0
 author=Danzig (based on StreetView by Saccon Fabio)
 email=5346511+danzig666@users.noreply.github.com
 homepage=https://github.com/danzig666/qgis-streetview-lookaround
@@ -17,7 +17,9 @@ experimental=False
 deprecated=False
 supportsQt6=True
 hasProcessingProvider=no
-changelog=1.1.0
+changelog=1.2.0
+    - The direction marker is removed when you switch to another map tool
+  1.1.0
     - Only two toolbar buttons (Google, Apple); coverage on while the tool is active
     - Settings moved to the plugin menu; embedded viewer removed
     - Default: browser app window
